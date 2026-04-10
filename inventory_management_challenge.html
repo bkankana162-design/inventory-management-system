@@ -1,0 +1,290 @@
+
+<style>
+  :root { --gap: 14px; }
+  .section { margin-bottom: 2rem; }
+  .card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1rem 1.25rem; margin-bottom: var(--gap); }
+  .badge { display:inline-block; font-size:11px; padding:2px 8px; border-radius:4px; font-weight:500; margin-right:6px; }
+  .badge-redis { background:#FCEBEB; color:#A32D2D; }
+  .badge-mongo { background:#EAF3DE; color:#3B6D11; }
+  .badge-neo4j { background:#E6F1FB; color:#185FA5; }
+  .badge-port { background:#FAEEDA; color:#854F0B; }
+  h2 { font-size:18px; font-weight:500; margin:0 0 1rem; color:var(--color-text-primary); }
+  h3 { font-size:15px; font-weight:500; margin:0 0 .5rem; color:var(--color-text-primary); }
+  p, li { font-size:14px; color:var(--color-text-secondary); line-height:1.6; margin:0 0 .4rem; }
+  ul { padding-left:1.2rem; margin:0 0 .5rem; }
+  .tag { display:inline-block; font-size:11px; padding:1px 7px; border-radius:4px; border:0.5px solid var(--color-border-tertiary); margin:2px 3px 2px 0; color:var(--color-text-secondary); }
+  .endpoint { font-family:var(--font-mono); font-size:12px; background:var(--color-background-secondary); border-radius:4px; padding:1px 6px; color:var(--color-text-primary); }
+  .method { font-size:11px; font-weight:500; padding:1px 6px; border-radius:3px; margin-right:4px; }
+  .get { background:#E1F5EE; color:#085041; }
+  .post { background:#E6F1FB; color:#042C53; }
+  .put { background:#FAEEDA; color:#412402; }
+  .del { background:#FCEBEB; color:#501313; }
+  .route-row { display:flex; align-items:center; gap:6px; margin:5px 0; flex-wrap:wrap; }
+  .progress-bar { height:6px; border-radius:3px; background:var(--color-background-secondary); margin:8px 0; overflow:hidden; }
+  .progress-fill { height:100%; border-radius:3px; transition:width .4s; }
+  .checklist-item { display:flex; gap:8px; align-items:flex-start; margin:6px 0; cursor:pointer; }
+  .checklist-item input { margin-top:3px; cursor:pointer; accent-color:var(--color-text-info); }
+  .checklist-item label { font-size:13px; color:var(--color-text-secondary); cursor:pointer; }
+  .checklist-item.done label { text-decoration:line-through; color:var(--color-text-tertiary); }
+  .tabs { display:flex; gap:4px; border-bottom:0.5px solid var(--color-border-tertiary); margin-bottom:1rem; }
+  .tab { font-size:13px; padding:6px 12px; cursor:pointer; border-bottom:2px solid transparent; color:var(--color-text-secondary); background:none; border-top:none; border-left:none; border-right:none; font-family:var(--font-sans); transition:color .15s; }
+  .tab.active { color:var(--color-text-primary); border-bottom-color:var(--color-text-primary); }
+  .tab-content { display:none; }
+  .tab-content.active { display:block; }
+  .db-why { background:var(--color-background-secondary); border-radius:6px; padding:8px 12px; margin:8px 0 0; font-size:12px; color:var(--color-text-secondary); border-left:2px solid var(--color-border-secondary); }
+  .submit-section { background:var(--color-background-secondary); border-radius:var(--border-radius-lg); padding:1rem 1.25rem; margin-top:.5rem; }
+  .stat { text-align:center; padding:.75rem; background:var(--color-background-secondary); border-radius:var(--border-radius-md); }
+  .stat-num { font-size:22px; font-weight:500; color:var(--color-text-primary); }
+  .stat-label { font-size:12px; color:var(--color-text-secondary); margin-top:2px; }
+  .grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:1rem; }
+  .arch-box { border:0.5px solid var(--color-border-tertiary); border-radius:8px; padding:8px 10px; text-align:center; }
+  .arch-box .db-name { font-size:13px; font-weight:500; color:var(--color-text-primary); }
+  .arch-box .db-sub { font-size:11px; color:var(--color-text-tertiary); margin-top:2px; }
+  .arrow-down { text-align:center; font-size:16px; color:var(--color-text-tertiary); margin:2px 0; }
+</style>
+
+<div style="padding:1rem 0">
+  <h2 style="margin-bottom:.25rem">Inventory Management System</h2>
+  <p style="color:var(--color-text-tertiary); font-size:13px; margin-bottom:1.5rem">Multi-database backend challenge — 3 sub-systems, 3 databases, 1 submission</p>
+
+  <div class="grid3">
+    <div class="stat"><div class="stat-num" id="cnt-done">0</div><div class="stat-label">tasks done</div></div>
+    <div class="stat"><div class="stat-num">3</div><div class="stat-label">sub-systems</div></div>
+    <div class="stat"><div class="stat-num">3</div><div class="stat-label">databases</div></div>
+  </div>
+
+  <div class="progress-bar"><div class="progress-fill" id="prog" style="width:0%;background:var(--color-text-info)"></div></div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('overview')">Overview</button>
+    <button class="tab" onclick="switchTab('app1')">Rate Limiter</button>
+    <button class="tab" onclick="switchTab('app2')">Inventory</button>
+    <button class="tab" onclick="switchTab('app3')">Graph DB</button>
+    <button class="tab" onclick="switchTab('submit')">Submission</button>
+  </div>
+
+  <div class="tab-content active" id="tab-overview">
+    <div class="card">
+      <h3>System Architecture</h3>
+      <div class="grid3" style="margin-bottom:.5rem">
+        <div class="arch-box"><span class="badge badge-redis">Redis</span><div class="db-name">Rate Limiter</div><div class="db-sub">Port 2100</div></div>
+        <div class="arch-box"><span class="badge badge-mongo">MongoDB</span><div class="db-name">Inventory Stack</div><div class="db-sub">REST CRUD</div></div>
+        <div class="arch-box"><span class="badge badge-neo4j">Neo4j</span><div class="db-name">Product–Mfr Graph</div><div class="db-sub">Relationship queries</div></div>
+      </div>
+      <p style="font-size:12px">Each sub-system uses a different unstructured/NoSQL database, each chosen for specific strengths (speed, flexibility, graph traversal).</p>
+    </div>
+    <div class="card">
+      <h3>Checklist — All Tasks</h3>
+      <div id="all-checks"></div>
+    </div>
+  </div>
+
+  <div class="tab-content" id="tab-app1">
+    <div class="card">
+      <h3><span class="badge badge-redis">Redis</span> App 1 · Rate Limiter</h3>
+      <p><strong style="color:var(--color-text-primary)">Port:</strong> 2100 &nbsp;|&nbsp; <strong style="color:var(--color-text-primary)">Limit:</strong> 5 requests per window</p>
+      <div class="db-why">
+        <strong style="color:var(--color-text-primary)">Why Redis?</strong> Redis is an in-memory key-value store — perfect for rate limiting. It stores counters with nanosecond latency, supports atomic INCR and automatic key expiry (TTL), and can handle thousands of requests/sec without hitting a disk-based DB.
+      </div>
+    </div>
+    <div class="card">
+      <h3>How it works</h3>
+      <ul>
+        <li>On every request, create/increment a Redis key like <span class="endpoint">rate:&lt;ip&gt;</span></li>
+        <li>Set TTL (e.g. 60s) on first INCR using <span class="endpoint">EXPIRE</span></li>
+        <li>If counter &gt; 5, return <span class="endpoint">429 Too Many Requests</span></li>
+        <li>Otherwise allow the request and pass it through as a middleware</li>
+      </ul>
+      <div class="db-why">Use <strong style="color:var(--color-text-primary)">Sliding Window</strong> (more accurate) or <strong style="color:var(--color-text-primary)">Fixed Window</strong> (simpler) — document which you chose and why.</div>
+    </div>
+    <div class="card">
+      <h3>Build checklist</h3>
+      <div id="checks-app1"></div>
+    </div>
+  </div>
+
+  <div class="tab-content" id="tab-app2">
+    <div class="card">
+      <h3><span class="badge badge-mongo">MongoDB</span> App 2 · Inventory Stack</h3>
+      <div class="db-why">
+        <strong style="color:var(--color-text-primary)">Why MongoDB?</strong> Products have variable fields (electronics ≠ food ≠ clothing). MongoDB's schema-less documents handle this naturally. It also supports JSON-native storage, fast BSON queries by ID, and flexible indexing for real-time inventory dashboards.
+      </div>
+    </div>
+    <div class="card">
+      <h3>REST Endpoints</h3>
+      <div class="route-row"><span class="method post">POST</span><span class="endpoint">/inventory</span><p style="margin:0;font-size:13px">Add new product</p></div>
+      <div class="route-row"><span class="method get">GET</span><span class="endpoint">/inventory/:id</span><p style="margin:0;font-size:13px">View product by ID</p></div>
+      <div class="route-row"><span class="method get">GET</span><span class="endpoint">/inventory/all</span><p style="margin:0;font-size:13px">View all products</p></div>
+      <div class="route-row"><span class="method put">PUT</span><span class="endpoint">/inventory/:id</span><p style="margin:0;font-size:13px">Update product</p></div>
+      <div class="route-row"><span class="method del">DELETE</span><span class="endpoint">/inventory/:id</span><p style="margin:0;font-size:13px">Delete product</p></div>
+    </div>
+    <div class="card">
+      <h3>Schema suggestion</h3>
+      <pre style="font-family:var(--font-mono);font-size:12px;background:var(--color-background-secondary);padding:8px 10px;border-radius:6px;overflow-x:auto;margin:0">{
+  _id: ObjectId,
+  name: String,
+  sku: String,
+  quantity: Number,
+  price: Number,
+  manufacturer_id: String,
+  tags: [String],
+  createdAt: Date
+}</pre>
+      <div class="db-why">Tip: index <span class="endpoint">sku</span> and <span class="endpoint">manufacturer_id</span> for fast lookups.</div>
+    </div>
+    <div class="card"><h3>Build checklist</h3><div id="checks-app2"></div></div>
+  </div>
+
+  <div class="tab-content" id="tab-app3">
+    <div class="card">
+      <h3><span class="badge badge-neo4j">Neo4j</span> App 3 · Product–Manufacturer Graph</h3>
+      <div class="db-why">
+        <strong style="color:var(--color-text-primary)">Why Neo4j?</strong> Relationships between products and manufacturers are first-class data — a product may be manufactured by one company, assembled by another, and distributed by a third. Graph databases traverse these relationships in O(1) per hop vs expensive JOINs in SQL. Neo4j's Cypher query language makes this elegant.
+      </div>
+    </div>
+    <div class="card">
+      <h3>Graph model</h3>
+      <pre style="font-family:var(--font-mono);font-size:12px;background:var(--color-background-secondary);padding:8px 10px;border-radius:6px;overflow-x:auto;margin:0">(p:Product)-[:MANUFACTURED_BY]->(m:Manufacturer)
+(p:Product)-[:DISTRIBUTED_BY]->(d:Distributor)
+(m:Manufacturer)-[:LOCATED_IN]->(c:Country)</pre>
+      <p style="margin-top:.5rem">Sample Cypher — find all products by a manufacturer:</p>
+      <pre style="font-family:var(--font-mono);font-size:12px;background:var(--color-background-secondary);padding:8px 10px;border-radius:6px;overflow-x:auto;margin:0">MATCH (p:Product)-[:MANUFACTURED_BY]->(m:Manufacturer {name: $name})
+RETURN p.name, p.sku, m.country</pre>
+    </div>
+    <div class="card"><h3>Build checklist</h3><div id="checks-app3"></div></div>
+  </div>
+
+  <div class="tab-content" id="tab-submit">
+    <div class="card">
+      <h3>Submission — Document</h3>
+      <p>Your documentation should cover all three apps:</p>
+      <div id="checks-doc"></div>
+    </div>
+    <div class="card">
+      <h3>Demo requirements</h3>
+      <ul>
+        <li>Show rate limiter rejecting a 6th request (HTTP 429)</li>
+        <li>Demo all 5 inventory CRUD endpoints (use Postman or curl)</li>
+        <li>Run a Cypher query showing product–manufacturer relationship traversal</li>
+        <li>Optional: add JWT/session auth and show protected routes</li>
+      </ul>
+    </div>
+    <div class="submit-section">
+      <h3 style="margin-bottom:.5rem">Ask Claude for help</h3>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="tab" style="border:0.5px solid var(--color-border-tertiary);border-radius:6px;padding:5px 10px" onclick="sendPrompt('Show me the Redis rate limiter code in Node.js/Express for port 2100 with 5 requests per window')">Rate limiter code ↗</button>
+        <button class="tab" style="border:0.5px solid var(--color-border-tertiary);border-radius:6px;padding:5px 10px" onclick="sendPrompt('Show me the MongoDB inventory CRUD routes in Express with Mongoose')">Inventory CRUD code ↗</button>
+        <button class="tab" style="border:0.5px solid var(--color-border-tertiary);border-radius:6px;padding:5px 10px" onclick="sendPrompt('How do I connect Neo4j to a Node.js app and query product-manufacturer relationships with Cypher?')">Neo4j + Cypher code ↗</button>
+        <button class="tab" style="border:0.5px solid var(--color-border-tertiary);border-radius:6px;padding:5px 10px" onclick="sendPrompt('How do I add JWT authentication middleware to protect the inventory routes?')">Add auth ↗</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const allTasks = {
+  app1: [
+    "Set up Express server on port 2100",
+    "Install and connect to Redis",
+    "Implement INCR + TTL rate limiting middleware",
+    "Return 429 when limit (5 req) is exceeded",
+    "Test with 6 rapid requests and verify rejection",
+    "Document: fixed window vs sliding window choice"
+  ],
+  app2: [
+    "Set up MongoDB connection with Mongoose",
+    "Define Product schema",
+    "POST /inventory — add product",
+    "GET /inventory/:id — fetch by ID",
+    "GET /inventory/all — list all",
+    "PUT /inventory/:id — update",
+    "DELETE /inventory/:id — delete",
+    "Add indexes on sku and manufacturer_id"
+  ],
+  app3: [
+    "Install Neo4j and neo4j-driver npm package",
+    "Define Product and Manufacturer nodes",
+    "Create MANUFACTURED_BY relationship",
+    "Write Cypher query: all products by manufacturer",
+    "Write Cypher query: all manufacturers for a product",
+    "Expose at least one graph API endpoint"
+  ],
+  doc: [
+    "Theory — explain how each app works",
+    "Reasoning — why each database was chosen",
+    "Structural concept — schema / data model diagram",
+    "Optional: user authentication section",
+    "Demo video / screenshots of all 3 apps"
+  ]
+};
+
+let checks = {};
+let total = 0;
+
+function renderChecks(id, items, prefix) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.innerHTML = '';
+  items.forEach((item, i) => {
+    const key = prefix + '_' + i;
+    total++;
+    const div = document.createElement('div');
+    div.className = 'checklist-item' + (checks[key] ? ' done' : '');
+    div.innerHTML = `<input type="checkbox" id="${key}" ${checks[key]?'checked':''} onchange="tick('${key}', this.checked)"><label for="${key}">${item}</label>`;
+    el.appendChild(div);
+  });
+}
+
+function tick(key, val) {
+  checks[key] = val;
+  const done = Object.values(checks).filter(Boolean).length;
+  const t = Object.keys(allTasks).reduce((a,k)=>a+allTasks[k].length,0);
+  document.getElementById('cnt-done').textContent = done;
+  document.getElementById('prog').style.width = Math.round(done/t*100)+'%';
+  document.querySelectorAll('.checklist-item').forEach(el => {
+    const inp = el.querySelector('input');
+    el.classList.toggle('done', inp && inp.checked);
+  });
+  // sync overview list
+  renderAllChecks();
+}
+
+function renderAllChecks() {
+  const el = document.getElementById('all-checks');
+  if (!el) return;
+  el.innerHTML = '';
+  const sections = [
+    {label:'App 1 — Rate Limiter (Redis)', items: allTasks.app1, prefix:'app1'},
+    {label:'App 2 — Inventory (MongoDB)', items: allTasks.app2, prefix:'app2'},
+    {label:'App 3 — Graph DB (Neo4j)', items: allTasks.app3, prefix:'app3'},
+    {label:'Submission Doc', items: allTasks.doc, prefix:'doc'},
+  ];
+  sections.forEach(s => {
+    const h = document.createElement('p');
+    h.style.cssText = 'font-size:12px;font-weight:500;color:var(--color-text-tertiary);margin:10px 0 4px;text-transform:uppercase;letter-spacing:.04em';
+    h.textContent = s.label;
+    el.appendChild(h);
+    s.items.forEach((item, i) => {
+      const key = s.prefix + '_' + i;
+      const div = document.createElement('div');
+      div.className = 'checklist-item' + (checks[key] ? ' done' : '');
+      div.innerHTML = `<input type="checkbox" id="ov_${key}" ${checks[key]?'checked':''} onchange="tick('${key}', this.checked)"><label for="ov_${key}">${item}</label>`;
+      el.appendChild(div);
+    });
+  });
+}
+
+function switchTab(name) {
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  event.target.classList.add('active');
+  if (name === 'overview') renderAllChecks();
+}
+
+renderChecks('checks-app1', allTasks.app1, 'app1');
+renderChecks('checks-app2', allTasks.app2, 'app2');
+renderChecks('checks-app3', allTasks.app3, 'app3');
+renderChecks('checks-doc', allTasks.doc, 'doc');
+renderAllChecks();
+</script>
